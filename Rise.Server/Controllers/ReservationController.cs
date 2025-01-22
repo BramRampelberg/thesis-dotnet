@@ -29,6 +29,7 @@ namespace Rise.Server.Controllers
         /// 
         /// <param name="cursor">The Id of a entity to fetch relative to, i.e. cursor can be the Id of NextId or PreviousId (see above).</param>
         /// <param name="isNextPage">If avaiable, true to get next page or false: to get last page.</param>   
+        /// <param name="canceled">Whether to return canceled reservations or not</param> 
         /// <param name="getPast">Get all reservations in the past.</param>
         /// <param name="pageSize">Number of items to get in a page.</param>
         /// <returns>List of reservations</returns>
@@ -42,6 +43,7 @@ namespace Rise.Server.Controllers
             [FromQuery] int? cursor,
             [FromQuery] bool? isNextPage,
             [FromQuery] bool getPast = false,
+            [FromQuery] bool? canceled = false,
             [FromQuery] int pageSize = 5)
         {
             if (cursor < 0)
@@ -72,7 +74,7 @@ namespace Rise.Server.Controllers
                 }));
             }
 
-            var reservations = await _reservationService.GetUserReservations(cursor, isNextPage, getPast, pageSize);
+            var reservations = await _reservationService.GetUserReservations(cursor, isNextPage, canceled, getPast, pageSize);
             return Ok(reservations);
         }
         /// <summary>

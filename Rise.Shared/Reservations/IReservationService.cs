@@ -11,7 +11,7 @@ namespace Rise.Shared.Reservations
         /// </summary>
         /// <returns>All the reservations</returns>
 
-        Task<ItemsPageDto<ReservationDto>> GetUserReservations(int? cursor, bool? isNextPage, bool getPast = false, int pageSize = 5);
+        Task<ItemsPageDto<ReservationDto>> GetUserReservations(int? cursor, bool? isNextPage, bool? canceled = false, bool getPast = false, int pageSize = 5);
 
 
         /// <summary>

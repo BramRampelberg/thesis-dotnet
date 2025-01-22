@@ -49,14 +49,14 @@ namespace Rise.Services.Reservations
             return new ReservationsRangeDto(allReservationsDuringRange.Select(reservation => reservation.Date));
         }
 
-        public async Task<ItemsPageDto<ReservationDto>> GetUserReservations(int? cursor, bool? isNextPage, bool getPast = false, int pageSize = 5)
+        public async Task<ItemsPageDto<ReservationDto>> GetUserReservations(int? cursor, bool? isNextPage, bool? canceled = false, bool getPast = false, int pageSize = 5)
         {
             int userId = (int)_authContextProvider.GetUserId()!;
             return await PaginationService.GetPaginatedResultsAsync<Reservation, ReservationDto>(
                 queryableDbSet: _dbContext.Reservations.AsQueryable(),
-                filterLambda: r => (r.UserId == userId) && (getPast ?
+                filterLambda: r => (r.UserId == userId) && ((canceled != null && canceled.Value) || (getPast ?
                     r.TimeSlot.Date < DateOnly.FromDateTime(DateTime.Now) :
-                    r.TimeSlot.Date >= DateOnly.FromDateTime(DateTime.Now)),
+                    r.TimeSlot.Date >= DateOnly.FromDateTime(DateTime.Now))) && r.IsDeleted == canceled,
                 orderingExpressions: [
                     new OrderingExpression<Reservation, object>
                     {
